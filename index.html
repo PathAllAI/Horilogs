@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover"/>
+<meta name="theme-color" content="#0a0a0f"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<title>Horizon CRM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#090910;--bg2:#0f0f18;--bg3:#14141f;--bg4:#1a1a28;
+  --border:rgba(255,255,255,.06);--border2:rgba(255,255,255,.11);
+  --accent:#4f8ef7;--accent2:#7c5cfc;--green:#2dd4a0;--red:#f87171;--yellow:#fbbf24;
+  --text:#eeeef8;--text2:#8080a0;--text3:#48485e;
+  --me-bg:#152340;--them-bg:#14141f;
+  --r:14px;--sidebar-w:300px;
+  --hd:'Syne',sans-serif;--mono:'DM Mono',monospace;
+  --safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;overflow:hidden;font-family:var(--mono);background:var(--bg);color:var(--text);font-size:14px;line-height:1.5;}
+::-webkit-scrollbar{width:3px;height:3px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px;}
+
+/* ── Screens ── */
+.screen{display:none;position:fixed;inset:0;align-items:center;justify-content:center;background:var(--bg);padding-top:var(--safe-t);}
+.screen.active{display:flex;}
+.auth-glow{position:absolute;inset:0;pointer-events:none;overflow:hidden;}
+.auth-glow::before{content:'';position:absolute;width:min(600px,100vw);height:min(600px,100vw);top:-20%;right:-15%;background:radial-gradient(circle,rgba(79,142,247,.14) 0%,transparent 65%);border-radius:50%;}
+.auth-glow::after{content:'';position:absolute;width:min(480px,90vw);height:min(480px,90vw);bottom:-15%;left:-15%;background:radial-gradient(circle,rgba(124,92,252,.11) 0%,transparent 65%);border-radius:50%;}
+.auth-card{position:relative;z-index:1;width:min(440px,calc(100vw - 2rem));background:var(--bg2);border:1px solid var(--border2);border-radius:22px;padding:clamp(1.5rem,5vw,2.5rem);box-shadow:0 40px 100px rgba(0,0,0,.6);animation:cardIn .38s cubic-bezier(.16,1,.3,1) both;max-height:calc(100dvh - 2rem - var(--safe-t) - var(--safe-b));overflow-y:auto;}
+@keyframes cardIn{from{opacity:0;transform:translateY(20px) scale(.97)}to{opacity:1;transform:none}}
+.auth-logo{font-family:var(--hd);font-size:clamp(22px,5vw,28px);font-weight:800;background:linear-gradient(135deg,#fff 0%,var(--accent) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:-.5px;margin-bottom:4px;}
+.auth-sub{font-size:12px;color:var(--text3);margin-bottom:clamp(1.2rem,4vw,2rem);letter-spacing:.4px;}
+.field-label{font-family:var(--hd);font-size:10px;font-weight:700;color:var(--text3);letter-spacing:1px;text-transform:uppercase;margin-bottom:7px;display:block;}
+.field-wrap{margin-bottom:14px;}
+input[type=text],input[type=tel],input[type=password]{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);color:var(--text);padding:clamp(11px,2.5vw,13px) 16px;font-family:var(--mono);font-size:clamp(14px,3.5vw,15px);outline:none;transition:border-color .2s,box-shadow .2s;-webkit-appearance:none;}
+input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(79,142,247,.13);}
+input::placeholder{color:var(--text3);}
+.btn{display:block;width:100%;padding:clamp(12px,3vw,14px) 20px;border-radius:var(--r);font-family:var(--hd);font-weight:700;font-size:clamp(13px,3.5vw,15px);letter-spacing:.3px;border:none;cursor:pointer;transition:transform .14s,box-shadow .14s,opacity .14s;min-height:44px;}
+.btn:active{transform:scale(.97);}
+.btn:disabled{opacity:.38;cursor:not-allowed;}
+.btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;margin-bottom:9px;box-shadow:0 4px 22px rgba(79,142,247,.32);}
+.btn-ghost{background:var(--bg3);color:var(--text2);border:1px solid var(--border);margin-bottom:9px;}
+.btn-ghost:hover:not(:disabled){background:var(--bg4);color:var(--text);}
+.btn-danger{background:rgba(248,113,113,.14);color:var(--red);border:1px solid rgba(248,113,113,.22);}
+.btn-icon{width:auto;padding:8px 12px;min-height:36px;font-size:16px;line-height:1;margin:0;}
+.msg-box{font-size:12px;padding:10px 14px;border-radius:10px;margin-top:12px;font-family:var(--mono);line-height:1.55;}
+.msg-error{background:rgba(248,113,113,.1);border:1px solid rgba(248,113,113,.2);color:#fca5a5;}
+.msg-info{background:rgba(79,142,247,.1);border:1px solid rgba(79,142,247,.2);color:#93c5fd;}
+.msg-success{background:rgba(45,212,160,.1);border:1px solid rgba(45,212,160,.2);color:#6ee7c8;}
+.otp-hint{font-size:11px;color:var(--text3);text-align:center;margin-top:14px;line-height:1.8;}
+.otp-hint strong{color:var(--text2);}
+#otp-timer{display:inline-block;margin-top:3px;font-size:11px;transition:color .3s;}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 7px var(--green);margin-right:6px;animation:blink 2s infinite;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:.35;}}
+.boot-wrap{text-align:center;padding:2rem;}
+.boot-logo{font-family:var(--hd);font-size:clamp(28px,7vw,38px);font-weight:800;background:linear-gradient(135deg,#fff,var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:6px;}
+.boot-sub{font-size:12px;color:var(--text3);letter-spacing:.5px;margin-bottom:2.5rem;}
+.boot-spinner{width:34px;height:34px;margin:0 auto;border:2px solid var(--border2);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;}
+.boot-status{font-size:12px;color:var(--text3);margin-top:14px;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* ── App shell ── */
+#screen-app{align-items:stretch;justify-content:stretch;padding:0;}
+.app-shell{display:flex;width:100%;height:100%;overflow:hidden;padding-top:var(--safe-t);}
+
+/* ── Sidebar ── */
+.sidebar{width:var(--sidebar-w);flex-shrink:0;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden;transition:transform .28s cubic-bezier(.16,1,.3,1);}
+.sidebar-head{padding:16px 14px 12px;border-bottom:1px solid var(--border);flex-shrink:0;display:flex;align-items:center;gap:10px;}
+.brand{font-family:var(--hd);font-size:16px;font-weight:800;background:linear-gradient(135deg,#fff,var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:-.4px;flex:1;}
+.brand-user{font-size:10px;color:var(--text3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:1px;}
+.btn-menu{display:none;background:none;border:none;cursor:pointer;color:var(--text2);padding:6px;border-radius:8px;width:36px;height:36px;align-items:center;justify-content:center;flex-shrink:0;}
+.btn-menu svg{display:block;}
+.sidebar-search{padding:9px 12px;border-bottom:1px solid var(--border);}
+.sidebar-search input{background:var(--bg3);border:1px solid var(--border);border-radius:10px;color:var(--text);padding:9px 14px;font-family:var(--mono);font-size:12px;width:100%;outline:none;-webkit-appearance:none;}
+.sidebar-search input:focus{border-color:var(--accent);}
+.contact-list{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;}
+.contact-item{display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer;border-bottom:1px solid var(--border);transition:background .1s;-webkit-user-select:none;user-select:none;}
+.contact-item:active,.contact-item:hover{background:var(--bg3);}
+.contact-item.active{background:rgba(79,142,247,.1);border-left:2px solid var(--accent);}
+.av{width:40px;height:40px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-family:var(--hd);font-size:13px;font-weight:700;color:#fff;overflow:hidden;}
+.av img{width:100%;height:100%;object-fit:cover;border-radius:50%;}
+.ci-info{flex:1;min-width:0;}
+.ci-name{font-family:var(--hd);font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ci-preview{font-size:11px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px;}
+.ci-right{text-align:right;flex-shrink:0;}
+.ci-time{font-size:10px;color:var(--text3);}
+.ci-unread{background:var(--accent);color:#fff;font-size:10px;font-weight:700;border-radius:10px;padding:1px 6px;margin-top:3px;display:inline-block;}
+.sidebar-footer{padding:10px 12px;border-top:1px solid var(--border);display:flex;gap:6px;flex-shrink:0;padding-bottom:max(10px,var(--safe-b));}
+.sidebar-footer .btn{font-size:11px;padding:9px 12px;margin:0;min-height:38px;}
+.loading-state{padding:3rem 1rem;color:var(--text3);font-size:12px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;}
+.spinner{width:24px;height:24px;flex-shrink:0;border:2px solid var(--border2);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;}
+
+/* ── Main panel ── */
+.main-panel{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0;}
+.mobile-topbar{display:none;align-items:center;gap:10px;padding:10px 14px;background:var(--bg2);border-bottom:1px solid var(--border);flex-shrink:0;}
+.stats-bar{display:grid;grid-template-columns:repeat(3,1fr);background:var(--bg2);border-bottom:1px solid var(--border);flex-shrink:0;}
+.stat{padding:10px 14px;border-right:1px solid var(--border);}
+.stat:last-child{border-right:none;}
+.stat-l{font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;font-family:var(--hd);font-weight:700;margin-bottom:2px;}
+.stat-v{font-size:20px;font-weight:600;}
+.empty-state{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--text3);}
+.empty-icon{font-size:48px;opacity:.25;}
+
+/* ── Chat ── */
+.chat-wrap{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+.chat-header{padding:12px 16px;background:var(--bg2);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;flex-shrink:0;}
+.btn-back{display:none;background:none;border:none;cursor:pointer;color:var(--text2);padding:6px;border-radius:8px;}
+.btn-back svg{display:block;}
+.ch-av{width:38px;height:38px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-family:var(--hd);font-size:13px;font-weight:700;color:#fff;overflow:hidden;}
+.ch-av img{width:100%;height:100%;object-fit:cover;border-radius:50%;}
+.ch-info{flex:1;min-width:0;}
+.ch-name{font-family:var(--hd);font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ch-sub{font-size:11px;color:var(--text3);margin-top:1px;}
+.live-dot{width:6px;height:6px;border-radius:50%;background:var(--green);display:inline-block;margin-right:5px;box-shadow:0 0 5px var(--green);animation:blink 2s infinite;}
+
+/* ── Chat body ── */
+.chat-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 16px;display:flex;flex-direction:column;gap:6px;background:var(--bg);}
+.date-divider{text-align:center;margin:10px 0;}
+.date-divider span{background:var(--bg3);color:var(--text3);font-size:10px;padding:3px 10px;border-radius:20px;font-family:var(--hd);}
+.msg{max-width:72%;display:flex;flex-direction:column;position:relative;cursor:pointer;}
+.msg.me{align-self:flex-end;align-items:flex-end;}
+.msg.them{align-self:flex-start;align-items:flex-start;}
+.msg:hover .msg-actions{opacity:1;}
+.msg-actions{position:absolute;top:-28px;opacity:0;transition:opacity .15s;display:flex;gap:3px;z-index:10;}
+.msg.me .msg-actions{right:0;}
+.msg.them .msg-actions{left:0;}
+.msg-action-btn{background:var(--bg3);border:1px solid var(--border2);color:var(--text2);font-size:11px;padding:3px 7px;border-radius:6px;cursor:pointer;white-space:nowrap;}
+.msg-action-btn:hover{background:var(--bg4);color:var(--text);}
+.reply-preview{font-size:11px;color:var(--accent);background:rgba(79,142,247,.07);border-left:2px solid var(--accent);padding:4px 8px;border-radius:4px;margin-bottom:4px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.bubble{padding:8px 13px;border-radius:14px;font-size:13px;line-height:1.55;word-break:break-word;}
+.me .bubble{background:var(--me-bg);border:1px solid var(--me-bdr);border-bottom-right-radius:4px;}
+.them .bubble{background:var(--them-bg);border:1px solid var(--border);border-bottom-left-radius:4px;}
+.msg-ts{font-size:10px;color:var(--text3);margin-top:3px;padding:0 3px;display:flex;align-items:center;gap:4px;}
+.edited-tag{font-size:9px;color:var(--text3);opacity:.7;}
+.media-wrap{border-radius:10px;overflow:hidden;max-width:260px;margin-bottom:4px;cursor:pointer;}
+.media-wrap img{display:block;width:100%;max-height:220px;object-fit:cover;border-radius:10px;}
+.media-wrap video{display:block;width:100%;max-height:220px;border-radius:10px;}
+.media-tag{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.06);border-radius:8px;padding:6px 10px;font-size:12px;color:var(--text2);margin-bottom:4px;cursor:pointer;}
+.media-ic{width:22px;height:22px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;background:var(--accent);color:#fff;}
+
+/* ── Reply bar ── */
+.reply-bar{background:var(--bg3);border-top:1px solid var(--border);padding:8px 14px;display:flex;align-items:center;gap:10px;flex-shrink:0;}
+.reply-bar-text{flex:1;font-size:12px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.reply-bar-close{background:none;border:none;color:var(--text3);cursor:pointer;font-size:16px;padding:2px 6px;}
+
+/* ── Chat input ── */
+.chat-input{padding:10px 12px;background:var(--bg2);border-top:1px solid var(--border);display:flex;gap:8px;align-items:center;flex-shrink:0;padding-bottom:max(10px,var(--safe-b));}
+.chat-input input{flex:1;background:var(--bg3);border:1px solid var(--border);border-radius:12px;color:var(--text);padding:10px 14px;font-family:var(--mono);font-size:13px;outline:none;-webkit-appearance:none;transition:border-color .2s;}
+.chat-input input:focus{border-color:var(--accent);}
+.btn-send{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:none;border-radius:10px;padding:10px 16px;cursor:pointer;font-family:var(--hd);font-weight:700;font-size:13px;display:flex;align-items:center;gap:6px;min-height:42px;transition:opacity .15s;}
+.btn-send:hover{opacity:.88;}
+.btn-attach{background:var(--bg3);border:1px solid var(--border);color:var(--text2);border-radius:10px;padding:10px 13px;cursor:pointer;font-size:18px;min-height:42px;transition:background .15s;}
+.btn-attach:hover{background:var(--bg4);}
+#file-input{display:none;}
+
+/* ── Context menu ── */
+.ctx-menu{position:fixed;background:var(--bg3);border:1px solid var(--border2);border-radius:12px;padding:4px;box-shadow:0 8px 32px rgba(0,0,0,.5);z-index:1000;min-width:150px;animation:menuIn .15s ease;}
+@keyframes menuIn{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+.ctx-item{padding:9px 14px;border-radius:8px;cursor:pointer;font-size:13px;display:flex;align-items:center;gap:10px;transition:background .1s;}
+.ctx-item:hover{background:var(--bg4);}
+.ctx-item.danger{color:var(--red);}
+
+/* ── Edit mode ── */
+.edit-bar{background:rgba(79,142,247,.08);border-top:1px solid rgba(79,142,247,.2);padding:8px 14px;display:flex;align-items:center;gap:10px;flex-shrink:0;}
+.edit-bar-text{flex:1;font-size:12px;color:var(--accent);}
+.edit-bar-close{background:none;border:none;color:var(--text3);cursor:pointer;font-size:16px;padding:2px 6px;}
+
+/* ── Image viewer ── */
+.img-viewer{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:2000;display:flex;align-items:center;justify-content:center;cursor:zoom-out;}
+.img-viewer img{max-width:90vw;max-height:90vh;object-fit:contain;border-radius:8px;}
+.img-viewer-close{position:absolute;top:20px;right:20px;background:var(--bg3);border:1px solid var(--border2);color:var(--text);border-radius:50%;width:36px;height:36px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:18px;}
+
+/* ── Sidebar overlay (mobile) ── */
+.sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:99;}
+.sidebar-overlay.show{display:block;}
+
+/* ── Toast ── */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--bg3);border:1px solid var(--border2);color:var(--text);padding:10px 20px;border-radius:12px;font-size:13px;z-index:3000;opacity:0;transition:opacity .3s;pointer-events:none;}
+.toast.show{opacity:1;}
+
+/* ── Responsive ── */
+@media(max-width:1023px) and (min-width:641px){:root{--sidebar-w:260px;}.btn-menu{display:flex;}}
+@media(max-width:640px){
+  :root{--sidebar-w:min(300px,85vw);}
+  .screen{align-items:flex-start;overflow-y:auto;padding:1rem;}
+  .auth-card{max-height:none;margin:auto;}
+  .app-shell{position:relative;}
+  .sidebar{position:fixed;top:0;left:0;bottom:0;z-index:100;transform:translateX(-100%);padding-top:var(--safe-t);box-shadow:8px 0 40px rgba(0,0,0,.6);}
+  .sidebar.open{transform:translateX(0);}
+  .sidebar-overlay{display:block;}
+  .mobile-topbar{display:flex;}
+  .btn-menu{display:flex;}
+  .btn-back{display:flex;}
+  .main-panel{width:100%;}
+  .msg{max-width:85%;}
+  .chat-body{padding:12px;}
+  .bubble{font-size:13px;padding:8px 12px;}
+  .sidebar-footer{padding-bottom:max(14px,var(--safe-b));}
+}
+@media(min-width:1280px){:root{--sidebar-w:320px;}.stat-v{font-size:22px;}.bubble{font-size:14px;}.ch-name{font-size:16px;}}
+</style>
+</head>
+<body>
+
+<!-- BOOT -->
+<div class="screen active" id="screen-loading">
+  <div class="auth-glow"></div>
+  <div class="boot-wrap">
+    <div class="boot-logo">Horizon CRM</div>
+    <div class="boot-sub">Telegram-powered workspace</div>
+    <div class="boot-spinner"></div>
+    <div class="boot-status" id="boot-status">Connecting…</div>
+  </div>
+</div>
+
+<!-- PHONE -->
+<div class="screen" id="screen-phone">
+  <div class="auth-glow"></div>
+  <div class="auth-card">
+    <div class="auth-logo">Horizon CRM</div>
+    <div class="auth-sub"><span class="dot"></span>Server ready · Sign in with Telegram</div>
+    <div class="field-wrap">
+      <label class="field-label" for="inp-phone">Phone number</label>
+      <input id="inp-phone" type="tel" placeholder="+998901234567" autocomplete="tel" onkeydown="if(event.key==='Enter')sendCode()"/>
+    </div>
+    <button class="btn btn-primary" onclick="sendCode()" id="btn-sendcode">Send verification code →</button>
+    <div id="phone-msg"></div>
+  </div>
+</div>
+
+<!-- OTP -->
+<div class="screen" id="screen-otp">
+  <div class="auth-glow"></div>
+  <div class="auth-card">
+    <div class="auth-logo">Horizon CRM</div>
+    <div class="auth-sub">Check your Telegram app for the code</div>
+    <div class="field-wrap">
+      <label class="field-label" for="inp-code">Confirmation code</label>
+      <input id="inp-code" type="text" placeholder="12345" maxlength="10" inputmode="numeric" autocomplete="one-time-code" onkeydown="if(event.key==='Enter')doSignIn()"/>
+    </div>
+    <div id="twofa-section" style="display:none">
+      <div class="field-wrap">
+        <label class="field-label" for="inp-2fa">Two-factor password</label>
+        <input id="inp-2fa" type="password" placeholder="Cloud password" autocomplete="current-password"/>
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="doSignIn()" id="btn-signin">Verify →</button>
+    <button class="btn btn-ghost" onclick="goBackToPhone()">← Change number</button>
+    <button class="btn btn-ghost" id="btn-resend" onclick="resendCode()" style="display:none">↺ Resend code</button>
+    <div id="otp-msg"></div>
+    <div class="otp-hint">Code sent to <strong><span id="otp-phone-hint"></span></strong><br><span id="otp-timer"></span></div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div class="screen" id="screen-app">
+  <div class="sidebar-overlay" id="sidebar-overlay" onclick="closeSidebar()"></div>
+  <div class="app-shell">
+
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+      <div class="sidebar-head">
+        <div style="flex:1;min-width:0;">
+          <div class="brand">Horizon CRM</div>
+          <div class="brand-user" id="brand-user">—</div>
+        </div>
+        <button class="btn-menu" onclick="closeSidebar()" id="btn-close-sidebar" style="display:none">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M2 2l14 14M16 2L2 16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div class="sidebar-search">
+        <input id="inp-search" placeholder="Search contacts…" oninput="filterContacts()" autocomplete="off"/>
+      </div>
+      <div class="contact-list" id="contact-list">
+        <div class="loading-state"><div class="spinner"></div>Loading…</div>
+      </div>
+      <div class="sidebar-footer">
+        <button class="btn btn-ghost" onclick="loadDialogs()" style="flex:1">Refresh</button>
+        <button class="btn btn-danger" onclick="doLogout()" style="flex:1">Sign out</button>
+      </div>
+    </div>
+
+    <!-- Main panel -->
+    <div class="main-panel" id="main-panel">
+      <div class="mobile-topbar">
+        <button class="btn-menu" onclick="openSidebar()">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M2 5h16M2 10h16M2 15h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </button>
+        <span class="brand" style="flex:1">Horizon CRM</span>
+      </div>
+      <div class="stats-bar">
+        <div class="stat"><div class="stat-l">Contacts</div><div class="stat-v" id="s-contacts">—</div></div>
+        <div class="stat"><div class="stat-l">Unread</div><div class="stat-v" id="s-unread">—</div></div>
+        <div class="stat"><div class="stat-l">Account</div><div class="stat-v" id="s-phone" style="font-size:12px;padding-top:5px;font-family:var(--mono)">—</div></div>
+      </div>
+      <div id="empty-state" class="empty-state" style="flex:1;display:flex">
+        <div class="empty-icon">💬</div>
+        <p style="font-size:13px;color:var(--text3)">Select a contact to start</p>
+      </div>
+      <div id="chat-wrap" class="chat-wrap" style="display:none">
+        <div class="chat-header">
+          <button class="btn-back" onclick="backToList()">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M13 4l-6 6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <div class="ch-av" id="ch-av">?</div>
+          <div class="ch-info">
+            <div class="ch-name" id="ch-name">—</div>
+            <div class="ch-sub" id="ch-sub">—</div>
+          </div>
+        </div>
+        <div class="chat-body" id="chat-body"></div>
+        <!-- Reply bar (shown when replying) -->
+        <div class="reply-bar" id="reply-bar" style="display:none">
+          <div style="color:var(--accent);font-size:13px;">↩</div>
+          <div class="reply-bar-text" id="reply-bar-text">Replying…</div>
+          <button class="reply-bar-close" onclick="cancelReply()">✕</button>
+        </div>
+        <!-- Edit bar (shown when editing) -->
+        <div class="edit-bar" id="edit-bar" style="display:none">
+          <div style="color:var(--accent);font-size:13px;">✏️</div>
+          <div class="edit-bar-text" id="edit-bar-text">Editing message…</div>
+          <button class="edit-bar-close" onclick="cancelEdit()">✕</button>
+        </div>
+        <div class="chat-input">
+          <input type="file" id="file-input" multiple onchange="handleFileSelect(event)"/>
+          <button class="btn-attach" onclick="document.getElementById('file-input').click()" title="Attach file">📎</button>
+          <input id="inp-reply" placeholder="Write a message…" onkeydown="handleInputKey(event)" autocomplete="off"/>
+          <button class="btn-send" onclick="sendReply()"><span>Send</span><span>➤</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Context menu -->
+<div id="ctx-menu" class="ctx-menu" style="display:none"></div>
+
+<!-- Image viewer -->
+<div id="img-viewer" class="img-viewer" style="display:none" onclick="closeImgViewer()">
+  <div class="img-viewer-close" onclick="closeImgViewer()">✕</div>
+  <img id="img-viewer-img" src="" alt=""/>
+</div>
+
+<!-- Toast -->
+<div id="toast" class="toast"></div>
+
+<script>
+// ── Config ─────────────────────────────────────────────────────
+const BACKEND = 'https://sanzharx-horizonlogs.hf.space';
+const COLORS = ['#4f8ef7','#2dd4a0','#f59e0b','#7c5cfc','#f472b6','#22d3ee','#fb923c'];
+const MEDIA_ICONS = {photo:'📷',video:'🎥',document:'📄',audio:'🎵'};
+
+let PHONE = '', pendingHash = '', dialogs = [], activeId = null;
+let pingTimer = null, pollTimer = null, otpTimer = null, otpExpiry = 0;
+let statusTimer = null;
+let lastMsgId = 0;
+let replyToId = 0, replyToText = '';
+let editMsgId = 0;
+let avatarCache = {};
+let mediaCache = {};
+let msgMap = {};  // id -> msg object for reply previews
+
+// Notification sound (generated via Web Audio API — no file needed)
+let audioCtx = null;
+function playNotifSound(){
+  try{
+    if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.frequency.setValueAtTime(880, audioCtx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(660, audioCtx.currentTime+0.12);
+    gain.gain.setValueAtTime(0.18, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime+0.25);
+    osc.start(); osc.stop(audioCtx.currentTime+0.25);
+  }catch(e){}
+}
+
+// ── Utils ───────────────────────────────────────────────────────
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function avColor(id){return COLORS[Math.abs(id||0)%COLORS.length];}
+function initials(n){return(n||'?').trim().split(/\s+/).map(w=>w[0]||'').join('').toUpperCase().slice(0,2)||'?';}
+function fmtTime(ts){if(!ts)return'';const d=new Date(ts*1000),now=new Date();if(d.toDateString()===now.toDateString())return d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});return d.toLocaleDateString([],{month:'short',day:'numeric'});}
+function fmtFull(ts){return ts?new Date(ts*1000).toLocaleString([],{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}):'';}
+function fmtDate(ts){return ts?new Date(ts*1000).toLocaleDateString([],{weekday:'long',month:'long',day:'numeric'}):'';}
+const isMobile=()=>window.innerWidth<=640;
+
+function goTo(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');}
+function setMsg(elId,text,type='info'){const el=document.getElementById(elId);if(el)el.innerHTML=text?`<div class="msg-box msg-${type}">${esc(text)}</div>`:'';}
+
+function showToast(msg, duration=2500){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),duration);
+}
+
+async function api(path,body={}){
+  let r;
+  try{r=await fetch(BACKEND+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});}
+  catch(e){throw new Error('Network error: '+e.message);}
+  const ct=r.headers.get('content-type')||'';
+  if(!ct.includes('application/json')){const t=await r.text();throw new Error(`Server ${r.status}: ${t.slice(0,120)}`);}
+  const data=await r.json();
+  if(!r.ok)throw new Error(data.detail||JSON.stringify(data));
+  return data;
+}
+
+// ── Mobile nav ──────────────────────────────────────────────────
+function openSidebar(){const sb=document.getElementById('sidebar'),ov=document.getElementById('sidebar-overlay'),cl=document.getElementById('btn-close-sidebar');sb.classList.add('open');ov.classList.add('show');if(cl)cl.style.display='flex';}
+function closeSidebar(){const sb=document.getElementById('sidebar'),ov=document.getElementById('sidebar-overlay'),cl=document.getElementById('btn-close-sidebar');sb.classList.remove('open');ov.classList.remove('show');if(cl)cl.style.display='none';}
+function backToList(){document.getElementById('chat-wrap').style.display='none';document.getElementById('empty-state').style.display='flex';activeId=null;stopPoll();stopStatus();renderContacts();}
+window.addEventListener('resize',()=>{if(!isMobile())closeSidebar();});
+
+// ── Boot ────────────────────────────────────────────────────────
+window.addEventListener('load',async()=>{
+  const bs=document.getElementById('boot-status');
+  const ping=async()=>{try{await fetch(BACKEND+'/ping');return true;}catch{return false;}};
+  bs.textContent='Waking up server…';
+  let ok=await ping();
+  if(!ok){bs.textContent='Retrying…';await new Promise(r=>setTimeout(r,3000));ok=await ping();}
+  if(!ok){bs.textContent='⚠️ Could not reach server.';await new Promise(r=>setTimeout(r,2000));}
+  else bs.textContent='Connected ✓';
+  const saved=localStorage.getItem('crm_phone');
+  if(saved){PHONE=saved;bs.textContent='Restoring session…';try{const res=await api('/send_code',{phone:PHONE});if(res.already_authed){await loadApp();return;}}catch(e){console.warn('Session restore:',e.message);}localStorage.removeItem('crm_phone');PHONE='';}
+  goTo('screen-phone');
+});
+
+// ── OTP Timer ───────────────────────────────────────────────────
+function startOtpTimer(){if(otpTimer)clearInterval(otpTimer);otpExpiry=Date.now()+5*60*1000;const te=document.getElementById('otp-timer'),rb=document.getElementById('btn-resend');rb.style.display='none';otpTimer=setInterval(()=>{const left=Math.max(0,Math.ceil((otpExpiry-Date.now())/1000));if(left>0){te.textContent=`⏱ ${left}s remaining`;te.style.color=left<30?'var(--red)':'var(--text3)';}else{te.textContent='⚠️ Code expired';te.style.color='var(--red)';rb.style.display='block';clearInterval(otpTimer);}},1000);}
+function stopOtpTimer(){if(otpTimer)clearInterval(otpTimer);otpTimer=null;const el=document.getElementById('otp-timer');if(el)el.textContent='';}
+
+// ── Auth ────────────────────────────────────────────────────────
+function goBackToPhone(){stopOtpTimer();document.getElementById('btn-resend').style.display='none';document.getElementById('otp-msg').innerHTML='';document.getElementById('inp-code').value='';document.getElementById('inp-2fa').value='';document.getElementById('twofa-section').style.display='none';goTo('screen-phone');}
+async function resendCode(){const btn=document.getElementById('btn-resend');btn.disabled=true;setMsg('otp-msg','Sending new code…','info');try{const res=await api('/send_code',{phone:PHONE});pendingHash=res.phone_code_hash;document.getElementById('inp-code').value='';setMsg('otp-msg','✓ New code sent!','success');startOtpTimer();}catch(e){setMsg('otp-msg','Failed: '+e.message,'error');}finally{btn.disabled=false;}}
+async function sendCode(){const phone=document.getElementById('inp-phone').value.trim();if(!phone){setMsg('phone-msg','Enter your phone number.','error');return;}PHONE=phone;setMsg('phone-msg','Sending…','info');document.getElementById('btn-sendcode').disabled=true;try{const res=await api('/send_code',{phone});if(res.already_authed){localStorage.setItem('crm_phone',phone);setMsg('phone-msg','','info');await loadApp();return;}pendingHash=res.phone_code_hash;document.getElementById('otp-phone-hint').textContent=phone;document.getElementById('inp-code').value='';document.getElementById('inp-2fa').value='';document.getElementById('twofa-section').style.display='none';setMsg('phone-msg','','info');goTo('screen-otp');startOtpTimer();}catch(e){setMsg('phone-msg',e.message,'error');}finally{document.getElementById('btn-sendcode').disabled=false;}}
+async function doSignIn(){const code=document.getElementById('inp-code').value.trim(),password=document.getElementById('inp-2fa').value;if(!code){setMsg('otp-msg','Enter the code.','error');return;}setMsg('otp-msg','Signing in…','info');document.getElementById('btn-signin').disabled=true;try{const res=await api('/sign_in',{phone:PHONE,code,phone_code_hash:pendingHash,password});stopOtpTimer();localStorage.setItem('crm_phone',PHONE);setMsg('otp-msg','','info');await loadApp(res);}catch(e){if(e.message==='2FA_REQUIRED'){document.getElementById('twofa-section').style.display='block';setMsg('otp-msg','Enter your 2FA cloud password above.','info');}else if(e.message.toLowerCase().includes('expired')){stopOtpTimer();document.getElementById('otp-timer').textContent='⚠️ Code expired';document.getElementById('otp-timer').style.color='var(--red)';document.getElementById('btn-resend').style.display='block';setMsg('otp-msg','Code expired. Resend.','error');}else setMsg('otp-msg',e.message,'error');}finally{document.getElementById('btn-signin').disabled=false;}}
+
+// ── App ─────────────────────────────────────────────────────────
+async function loadApp(me){
+  goTo('screen-app');
+  document.getElementById('s-phone').textContent=PHONE;
+  if(me) document.getElementById('brand-user').textContent=me.name+(me.username?' @'+me.username:'');
+  startPing();
+  await loadDialogs();
+}
+function startPing(){if(pingTimer)clearInterval(pingTimer);pingTimer=setInterval(()=>fetch(BACKEND+'/ping').catch(()=>{}),25000);}
+
+async function loadDialogs(){
+  document.getElementById('contact-list').innerHTML='<div class="loading-state"><div class="spinner"></div>Loading…</div>';
+  try{
+    dialogs=await api('/dialogs',{phone:PHONE});
+    renderContacts();
+    updateStats();
+    // Load avatars async
+    dialogs.forEach(d=>{if(d.has_photo&&!avatarCache[d.id])loadAvatar(d.id);});
+  }catch(e){
+    if(e.message.includes('401')||e.message.toLowerCase().includes('not authenticated')) doLogout();
+    else document.getElementById('contact-list').innerHTML=`<div class="loading-state">Error: ${esc(e.message)}</div>`;
+  }
+}
+
+async function loadAvatar(dialogId){
+  try{
+    const res=await api('/avatar',{phone:PHONE,dialog_id:dialogId});
+    if(res.data){
+      avatarCache[dialogId]='data:'+res.mime+';base64,'+res.data;
+      renderContacts();
+      if(activeId===dialogId) updateChatHeader();
+    }
+  }catch(e){}
+}
+
+function avHtml(id, name, size=40){
+  const color=avColor(id);
+  if(avatarCache[id]) return `<div class="av" style="width:${size}px;height:${size}px;"><img src="${avatarCache[id]}" alt=""/></div>`;
+  return `<div class="av" style="width:${size}px;height:${size}px;background:${color};">${initials(name)}</div>`;
+}
+
+function renderContacts(){
+  const q=(document.getElementById('inp-search').value||'').toLowerCase();
+  const list=document.getElementById('contact-list');
+  const items=q?dialogs.filter(d=>(d.name||'').toLowerCase().includes(q)||(d.phone||'').includes(q)||(d.username||'').toLowerCase().includes(q)):dialogs;
+  if(!items.length){list.innerHTML='<div class="loading-state">No contacts found.</div>';return;}
+  list.innerHTML=items.map(d=>`
+    <div class="contact-item${d.id===activeId?' active':''}" onclick="selectDialog(${d.id})">
+      ${avHtml(d.id,d.name)}
+      <div class="ci-info">
+        <div class="ci-name">${esc(d.name)}</div>
+        <div class="ci-preview">${esc((d.last_message||'').slice(0,45))}</div>
+      </div>
+      <div class="ci-right">
+        <div class="ci-time">${fmtTime(d.last_date)}</div>
+        ${d.unread>0?`<div class="ci-unread">${d.unread}</div>`:''}
+      </div>
+    </div>`).join('');
+}
+function filterContacts(){renderContacts();}
+function updateStats(){document.getElementById('s-contacts').textContent=dialogs.length;document.getElementById('s-unread').textContent=dialogs.reduce((s,d)=>s+(d.unread||0),0);}
+
+function updateChatHeader(){
+  const d=dialogs.find(x=>x.id===activeId);
+  if(!d)return;
+  const avEl=document.getElementById('ch-av');
+  if(avatarCache[d.id]){avEl.innerHTML=`<img src="${avatarCache[d.id]}" alt=""/>`;avEl.style.background='';}
+  else{avEl.textContent=initials(d.name);avEl.style.background=avColor(d.id);}
+}
+
+async function selectDialog(id){
+  activeId=id;
+  const d=dialogs.find(x=>x.id===id);
+  if(!d)return;
+  d.unread=0;
+  renderContacts();updateStats();
+  if(isMobile())closeSidebar();
+  document.getElementById('empty-state').style.display='none';
+  document.getElementById('chat-wrap').style.display='flex';
+  updateChatHeader();
+  document.getElementById('ch-name').textContent=d.name+(d.username?' @'+d.username:'');
+  // Show dot only for users — hide for channels/groups
+  const isUser = d.type === 'user';
+  const dotHtml = isUser ? `<span class="live-dot" id="status-dot"></span>` : '';
+  document.getElementById('ch-sub').innerHTML=`${dotHtml}${[d.phone?'Tel: '+d.phone:'',d.type,'ID: '+d.id].filter(Boolean).join(' · ')}`;
+  if(isUser) loadStatus(id);
+  cancelReply();cancelEdit();
+  document.getElementById('chat-body').innerHTML='<div class="loading-state"><div class="spinner"></div>Loading messages…</div>';
+  await loadMessages(id);
+  startPoll(id);
+  if(!avatarCache[id]&&d.has_photo)loadAvatar(id);
+}
+
+// ── Messages ────────────────────────────────────────────────────
+async function loadMessages(id){
+  try{
+    const msgs=await api('/messages',{phone:PHONE,dialog_id:id,limit:80});
+    msgMap={};
+    msgs.forEach(m=>msgMap[m.id]=m);
+    if(msgs.length) lastMsgId=msgs[msgs.length-1].id;
+    renderMessages(msgs);
+  }catch(e){document.getElementById('chat-body').innerHTML=`<div class="loading-state">Error: ${esc(e.message)}</div>`;}
+}
+
+function renderMessages(msgs){
+  const body=document.getElementById('chat-body');
+  if(!msgs.length){body.innerHTML='<div class="loading-state">No messages yet.</div>';return;}
+  let html='',lastDate='';
+  msgs.forEach(m=>{
+    const dateStr=fmtDate(m.date);
+    if(dateStr!==lastDate){html+=`<div class="date-divider"><span>${esc(dateStr)}</span></div>`;lastDate=dateStr;}
+    html+=renderMsg(m);
+  });
+  body.innerHTML=html;
+  body.scrollTop=body.scrollHeight;
+}
+
+function renderMsg(m){
+  const dir=m.from_me?'me':'them';
+  let inner='';
+  // Reply preview
+  if(m.reply_to_id&&msgMap[m.reply_to_id]){
+    const orig=msgMap[m.reply_to_id];
+    inner+=`<div class="reply-preview">↩ ${esc((orig.text||orig.media_label||'Media').slice(0,60))}</div>`;
+  }
+  // Media
+  if(m.media_type==='photo'&&mediaCache[m.id]){
+    inner+=`<div class="media-wrap" onclick="openImgViewer('${mediaCache[m.id]}')"><img src="${mediaCache[m.id]}" alt="Photo" loading="lazy"/></div>`;
+  } else if(m.media_type){
+    inner+=`<div class="media-tag" onclick="loadMedia(${m.id})">${MEDIA_ICONS[m.media_type]||'📎'} <span>${esc(m.media_label||m.media_type)}</span><span style="font-size:10px;color:var(--text3);margin-left:4px;">tap to load</span></div>`;
+  }
+  if(m.text) inner+=`<div class="bubble">${esc(m.text)}</div>`;
+  if(!inner) inner=`<div class="bubble" style="color:var(--text3);font-style:italic;">(${esc(m.media_type||'empty')})</div>`;
+  const editTag=m.edited?`<span class="edited-tag">edited</span>`:'';
+  return `<div class="msg ${dir}" data-id="${m.id}" oncontextmenu="showCtxMenu(event,${m.id},${m.from_me})" ontouchstart="touchStart(event,${m.id},${m.from_me})">
+    <div class="msg-actions">
+      <div class="msg-action-btn" onclick="startReply(${m.id})">↩ Reply</div>
+      ${m.from_me?`<div class="msg-action-btn" onclick="startEdit(${m.id})">✏️ Edit</div><div class="msg-action-btn" onclick="deleteMsg(${m.id})" style="color:var(--red)">🗑 Delete</div>`:''}
+    </div>
+    ${inner}
+    <div class="msg-ts">${fmtFull(m.date)} ${editTag}</div>
+  </div>`;
+}
+
+async function refreshMessages(){if(activeId)await loadMessages(activeId);}
+
+// ── Live polling ────────────────────────────────────────────────
+function startPoll(id){
+  stopPoll();
+  pollTimer=setInterval(async()=>{
+    if(!activeId||activeId!==id)return;
+    try{
+      const newMsgs=await api('/poll',{phone:PHONE,dialog_id:id,last_id:lastMsgId});
+      if(newMsgs.length){
+        newMsgs.forEach(m=>{msgMap[m.id]=m;lastMsgId=Math.max(lastMsgId,m.id);});
+        // Append new messages without full re-render
+        const body=document.getElementById('chat-body');
+        const wasAtBottom=body.scrollHeight-body.scrollTop-body.clientHeight<80;
+        newMsgs.forEach(m=>body.insertAdjacentHTML('beforeend',renderMsg(m)));
+        if(wasAtBottom)body.scrollTop=body.scrollHeight;
+        // Sound + update sidebar
+        playNotifSound();
+        const d=dialogs.find(x=>x.id===id);
+        if(d){d.last_message=newMsgs[newMsgs.length-1].text||'';d.last_date=newMsgs[newMsgs.length-1].date;}
+        renderContacts();
+        // Auto-load photos for new photo messages
+        newMsgs.filter(m=>m.media_type==='photo').forEach(m=>loadMedia(m.id));
+      }
+    }catch(e){}
+  },3000);
+}
+function stopPoll(){if(pollTimer)clearInterval(pollTimer);pollTimer=null;}
+
+// ── Online status ───────────────────────────────────────────────
+function stopStatus(){if(statusTimer)clearInterval(statusTimer);statusTimer=null;}
+
+function setStatusDot(statusObj){
+  const dot=document.getElementById('status-dot');
+  if(!dot)return;
+  const sub=document.getElementById('ch-sub');
+  let color='var(--text3)'; // default grey
+  let label='';
+  switch(statusObj.status){
+    case 'online':
+      color='var(--green)';
+      label='online';
+      break;
+    case 'offline':
+      color='var(--text3)';
+      if(statusObj.last_seen){
+        const diff=Math.floor((Date.now()/1000)-statusObj.last_seen);
+        if(diff<3600) label=`last seen ${Math.floor(diff/60)}m ago`;
+        else if(diff<86400) label=`last seen ${Math.floor(diff/3600)}h ago`;
+        else label=`last seen ${fmtTime(statusObj.last_seen)}`;
+      } else label='offline';
+      break;
+    case 'recently': color='var(--yellow)'; label='last seen recently'; break;
+    case 'last_week': color='var(--text3)'; label='last seen last week'; break;
+    case 'last_month': color='var(--text3)'; label='last seen last month'; break;
+    default: color='var(--text3)'; label=''; break;
+  }
+  dot.style.background=color;
+  dot.style.boxShadow=statusObj.status==='online'?`0 0 7px ${color}`:'none';
+  // Update subtitle with status label
+  const d=dialogs.find(x=>x.id===activeId);
+  if(d){
+    const parts=[d.phone?'Tel: '+d.phone:'',label||d.type,'ID: '+d.id].filter(Boolean);
+    sub.innerHTML=`<span class="live-dot" id="status-dot" style="background:${color};box-shadow:${statusObj.status==='online'?`0 0 7px ${color}`:'none'}"></span>${parts.join(' · ')}`;
+  }
+}
+
+async function loadStatus(dialogId){
+  stopStatus();
+  // Fetch immediately
+  try{
+    const res=await api('/status',{phone:PHONE,dialog_id:dialogId});
+    setStatusDot(res);
+  }catch(e){}
+  // Then refresh every 30s
+  statusTimer=setInterval(async()=>{
+    if(activeId!==dialogId){stopStatus();return;}
+    try{
+      const res=await api('/status',{phone:PHONE,dialog_id:dialogId});
+      setStatusDot(res);
+    }catch(e){}
+  },30000);
+}
+
+// ── Media loading ───────────────────────────────────────────────
+async function loadMedia(msgId){
+  if(mediaCache[msgId])return;
+  if(!activeId)return;
+  try{
+    const res=await api('/media',{phone:PHONE,dialog_id:activeId,message_id:msgId});
+    if(res.data){
+      const dataUrl='data:'+res.mime+';base64,'+res.data;
+      mediaCache[msgId]=dataUrl;
+      // Update the element in DOM
+      const el=document.querySelector(`.msg[data-id="${msgId}"]`);
+      if(el){
+        const tag=el.querySelector('.media-tag');
+        const m=msgMap[msgId];
+        if(tag&&m){
+          if(m.media_type==='photo'){
+            tag.outerHTML=`<div class="media-wrap" onclick="openImgViewer('${dataUrl}')"><img src="${dataUrl}" alt="Photo" loading="lazy"/></div>`;
+          } else if(m.media_type==='video'){
+            tag.outerHTML=`<div class="media-wrap"><video src="${dataUrl}" controls preload="metadata"/></div>`;
+          } else {
+            // For documents/audio: trigger download
+            const a=document.createElement('a');
+            a.href=dataUrl;a.download=m.media_label||'file';a.click();
+          }
+        }
+      }
+    }
+  }catch(e){showToast('Could not load media: '+e.message);}
+}
+
+function openImgViewer(src){
+  document.getElementById('img-viewer-img').src=src;
+  document.getElementById('img-viewer').style.display='flex';
+}
+function closeImgViewer(){document.getElementById('img-viewer').style.display='none';}
+
+// ── Reply / Edit ────────────────────────────────────────────────
+function startReply(msgId){
+  const m=msgMap[msgId];
+  if(!m)return;
+  replyToId=msgId;
+  replyToText=m.text||m.media_label||'Media';
+  editMsgId=0;
+  document.getElementById('edit-bar').style.display='none';
+  document.getElementById('reply-bar').style.display='flex';
+  document.getElementById('reply-bar-text').textContent='Replying to: '+replyToText.slice(0,60);
+  document.getElementById('inp-reply').focus();
+  closeCtxMenu();
+}
+function cancelReply(){replyToId=0;replyToText='';document.getElementById('reply-bar').style.display='none';}
+
+function startEdit(msgId){
+  const m=msgMap[msgId];
+  if(!m||!m.from_me)return;
+  // m.text can be null for media-only messages — guard against that
+  const currentText=m.text||'';
+  editMsgId=msgId;
+  replyToId=0;
+  document.getElementById('reply-bar').style.display='none';
+  document.getElementById('edit-bar').style.display='flex';
+  document.getElementById('edit-bar-text').textContent='Editing: '+(currentText.slice(0,50)||'(media message)');
+  document.getElementById('inp-reply').value=currentText;
+  document.getElementById('inp-reply').focus();
+  closeCtxMenu();
+}
+function cancelEdit(){editMsgId=0;document.getElementById('edit-bar').style.display='none';document.getElementById('inp-reply').value='';}
+
+async function sendReply(){
+  const inp=document.getElementById('inp-reply');
+  const text=inp.value.trim();
+  if(!activeId)return;
+
+  if(editMsgId){
+    // In edit mode always intercept — even empty text cancels the edit
+    if(!text){showToast("Can't send empty message");return;}
+    const editId=editMsgId; // snapshot before cancelEdit clears it
+    inp.value='';cancelEdit();
+    try{
+      await api('/edit',{phone:PHONE,dialog_id:activeId,message_id:editId,text});
+      await loadMessages(activeId);
+    }catch(e){showToast('Edit failed: '+e.message);}
+    return;
+  }
+
+  if(!text){
+    // Attach file
+    document.getElementById('file-input').click();
+    return;
+  }
+
+  inp.value='';
+  const rId=replyToId;
+  cancelReply();
+  try{
+    await api('/send',{phone:PHONE,dialog_id:activeId,text,reply_to_id:rId});
+    await loadMessages(activeId);
+  }catch(e){showToast('Send failed: '+e.message);}
+}
+
+function handleInputKey(e){
+  if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendReply();}
+  if(e.key==='Escape'){cancelReply();cancelEdit();}
+}
+
+async function deleteMsg(msgId){
+  if(!confirm('Delete this message? This cannot be undone.'))return;
+  closeCtxMenu();
+  try{
+    await api('/delete',{phone:PHONE,dialog_id:activeId,message_ids:[msgId]});
+    delete msgMap[msgId];
+    const el=document.querySelector(`.msg[data-id="${msgId}"]`);
+    if(el)el.remove();
+    showToast('Message deleted');
+  }catch(e){showToast('Delete failed: '+e.message);}
+}
+
+// ── File upload ─────────────────────────────────────────────────
+async function handleFileSelect(event){
+  const files=Array.from(event.target.files);
+  if(!files.length||!activeId)return;
+  event.target.value='';
+  for(const file of files){
+    showToast(`Uploading ${file.name}…`,1500);
+    const fd=new FormData();
+    fd.append('phone',PHONE);
+    fd.append('dialog_id',activeId);
+    fd.append('reply_to_id',replyToId||0);
+    fd.append('caption','');
+    fd.append('file',file);
+    cancelReply();
+    try{
+      const r=await fetch(BACKEND+'/upload',{method:'POST',body:fd});
+      const data=await r.json();
+      if(!r.ok)throw new Error(data.detail);
+      showToast('File sent ✓');
+      await loadMessages(activeId);
+    }catch(e){showToast('Upload failed: '+e.message);}
+  }
+}
+
+// ── Context menu ────────────────────────────────────────────────
+let ctxTimer=null;
+function showCtxMenu(e,msgId,fromMe){
+  e.preventDefault();
+  closeCtxMenu();
+  const m=msgMap[msgId];
+  const items=[
+    `<div class="ctx-item" onclick="startReply(${msgId})">↩ Reply</div>`,
+    fromMe?`<div class="ctx-item" onclick="startEdit(${msgId})">✏️ Edit</div>`:'',
+    fromMe?`<div class="ctx-item danger" onclick="deleteMsg(${msgId})">🗑️ Delete</div>`:'',
+    m&&m.text?`<div class="ctx-item" onclick="copyText(${msgId})">📋 Copy text</div>`:''
+  ].filter(Boolean).join('');
+  const menu=document.getElementById('ctx-menu');
+  menu.innerHTML=items;
+  menu.style.display='block';
+  const x=Math.min(e.clientX,window.innerWidth-160);
+  const y=Math.min(e.clientY,window.innerHeight-160);
+  menu.style.left=x+'px';menu.style.top=y+'px';
+}
+function touchStart(e,msgId,fromMe){ctxTimer=setTimeout(()=>showCtxMenu({clientX:e.touches[0].clientX,clientY:e.touches[0].clientY,preventDefault:()=>{}},msgId,fromMe),600);}
+document.addEventListener('touchend',()=>{if(ctxTimer)clearTimeout(ctxTimer);});
+function closeCtxMenu(){document.getElementById('ctx-menu').style.display='none';}
+document.addEventListener('click',()=>closeCtxMenu());
+function copyText(msgId){const m=msgMap[msgId];if(m&&m.text)navigator.clipboard.writeText(m.text).then(()=>showToast('Copied!'));}
+
+// ── Logout ──────────────────────────────────────────────────────
+function doLogout(){
+  if(pingTimer)clearInterval(pingTimer);
+  stopPoll();stopStatus();stopOtpTimer();
+  api('/logout',{phone:PHONE}).catch(()=>{});
+  localStorage.removeItem('crm_phone');
+  PHONE='';activeId=null;dialogs=[];pendingHash='';lastMsgId=0;
+  avatarCache={};mediaCache={};msgMap={};
+  document.getElementById('inp-code').value='';
+  document.getElementById('inp-2fa').value='';
+  document.getElementById('twofa-section').style.display='none';
+  closeSidebar();
+  goTo('screen-phone');
+}
+</script>
+</body>
+</html>
